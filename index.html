@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>НЕОН-РЕАКТОР: УЛЬТРА ОДИССЕЯ</title>
+<style>
+  :root { --bg1:#03050a; --bg2:#0b1124; --acc:#00f3ff; --acc2:#ff007f; --gold:#ffd166; --card:rgba(16,24,46,0.92); }
+  * { box-sizing:border-box; margin:0; padding:0; user-select:none; }
+  body { background:radial-gradient(circle at 50% 15%, var(--bg2), var(--bg1) 80%); color:#f1f5f9; font-family:'Segoe UI',sans-serif; min-height:100vh; display:flex; flex-direction:column; transition:0.8s; overflow-x:hidden; }
+  header { background:rgba(6,10,20,0.95); border-bottom:1px solid rgba(255,255,255,0.1); padding:10px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; z-index:5; }
+  .logo { font-size:18px; font-weight:900; color:var(--acc); text-shadow:0 0 14px var(--acc); letter-spacing:1px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; font-size:12px; }
+  .pill { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); padding:4px 11px; border-radius:20px; }
+  .btn-s { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:#fff; padding:5px 10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; transition:0.2s; }
+  .btn-s:hover { border-color:var(--acc); color:var(--acc); }
+  .grid { display:grid; grid-template-columns:1fr 1.45fr; gap:16px; padding:16px; max-width:1360px; width:100%; margin:0 auto; flex:1; }
+  @media(max-width:920px){ .grid{ grid-template-columns:1fr; } }
+  .panel { background:rgba(10,15,28,0.88); border:1px solid rgba(255,255,255,0.12); border-radius:20px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; position:relative; overflow:hidden; box-shadow:0 10px 35px rgba(0,0,0,0.5); }
+  .w-badge { background:rgba(255,255,255,0.08); padding:5px 14px; border-radius:20px; font-size:11px; font-weight:800; color:var(--gold); text-align:center; }
+  .energy { font-size:38px; font-weight:900; text-shadow:0 0 22px var(--acc); margin-top:6px; word-break:break-all; text-align:center; }
+  .sub { display:flex; gap:14px; font-size:13px; color:#94a3b8; justify-content:center; margin-top:4px; }
+  .sub b { color:#06d6a0; }
+  .boss-box { width:100%; background:rgba(239,68,68,0.18); border:1px solid #ef4444; border-radius:10px; padding:8px 12px; margin-top:8px; display:none; flex-direction:column; gap:4px; }
+  .boss-box.active { display:flex; }
+  .hp-bg { width:100%; height:10px; background:#1f1218; border-radius:5px; overflow:hidden; }
+  .hp-fill { height:100%; background:linear-gradient(90deg,#dc2626,#f97316); width:100%; }
+  .stage { position:relative; width:275px; height:275px; display:flex; align-items:center; justify-content:center; margin:10px 0; }
+  .orbit { position:absolute; inset:0; pointer-events:none; animation:spin 14s linear infinite; }
+  .pet-node { position:absolute; width:28px; height:28px; border-radius:50%; background:#0f172a; border:2px solid var(--acc); display:flex; align-items:center; justify-content:center; font-size:15px; transform:translate(-50%,-50%); box-shadow:0 0 10px var(--acc); }
+  .pet-node.excl { border-color:var(--gold); box-shadow:0 0 16px var(--gold); width:34px; height:34px; font-size:18px; }
+  .aura { position:absolute; inset:20px; border-radius:50%; pointer-events:none; }
+  .aura-none { border:2px dashed rgba(0,243,255,0.25); animation:spin 20s linear infinite; }
+  .aura-plasma { border:3px solid #ff007f; box-shadow:0 0 30px #ff007f; animation:spinR 8s linear infinite; }
+  .aura-solar { border:4px dotted #ffd166; box-shadow:0 0 40px #ffd166; animation:spin 9s linear infinite; }
+  .aura-supernova { border:4px double #fff; box-shadow:0 0 50px #00f3ff, 0 0 80px #ff007f; animation:spin 3s linear infinite; }
+  .aura-chronos { border:5px dashed #34d399; box-shadow:0 0 60px #10b981, 0 0 90px #00f3ff; animation:spinR 2.5s linear infinite; }
+  @keyframes spin { 100%{ transform:rotate(360deg); } }
+  @keyframes spinR { 100%{ transform:rotate(-360deg); } }
+  #core { width:162px; height:162px; border-radius:50%; cursor:pointer; color:#fff; font-weight:900; font-size:17px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 2px 8px #000; z-index:3; transition:0.06s; }
+  #core:active { transform:scale(0.91); }
+  .skin-default { background:radial-gradient(circle at 35% 35%,#38bdf8,#0284c7 60%,#0f172a); border:4px solid #00f3ff; box-shadow:0 0 35px rgba(0,243,255,0.6); }
+  .skin-magma { background:radial-gradient(circle at 35% 35%,#fde047,#ea580c 55%,#450a0a); border:4px solid #f97316; box-shadow:0 0 40px rgba(249,115,22,0.8); }
+  .skin-cyber { background:radial-gradient(circle at 35% 35%,#f472b6,#db2777 55%,#2e1065); border:4px solid #ff007f; box-shadow:0 0 45px rgba(255,0,127,0.85); }
+  .skin-astral { background:conic-gradient(#00f3ff,#ff007f,#ffd166,#a855f7,#00f3ff); border:4px solid #fff; box-shadow:0 0 65px rgba(255,209,102,0.95); }
+  .skin-genesis { background:radial-gradient(circle,#fff 10%,#fde047 35%,#00f3ff 65%,#311042); border:5px solid #ffd166; box-shadow:0 0 80px #ffd166; }
+  .bars { width:100%; max-width:350px; display:flex; flex-direction:column; gap:6px; }
+  .bar-bg { width:100%; height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden; }
+  #od-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--acc2)); }
+  #bt-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--acc),#a855f7); }
+  .shop { background:rgba(10,15,28,0.88); border:1px solid rgba(255,255,255,0.12); border-radius:20px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 35px rgba(0,0,0,0.5); }
+  .tabs { display:flex; flex-wrap:wrap; background:rgba(5,8,18,0.95); border-bottom:1px solid rgba(255,255,255,0.1); }
+  .tab-btn { flex:1; min-width:75px; padding:11px 4px; background:none; border:none; color:#94a3b8; font-weight:800; font-size:11px; cursor:pointer; border-bottom:3px solid transparent; }
+  .tab-btn.active { color:var(--acc); border-bottom-color:var(--acc); background:rgba(0,243,255,0.07); }
+  .tab-pane { padding:14px; overflow-y:auto; max-height:560px; display:none; flex-direction:column; gap:9px; }
+  .tab-pane.active { display:flex; }
+  .card { background:var(--card); border:1px solid rgba(255,255,255,0.1); border-radius:11px; padding:10px 13px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .card h4 { font-size:13px; margin-bottom:2px; }
+  .card p { font-size:11px; color:#94a3b8; }
+  .tag-excl { background:linear-gradient(90deg,#ff007f,#ffd166); color:#000; font-size:9px; font-weight:900; padding:2px 5px; border-radius:4px; margin-left:4px; }
+  .buy { background:linear-gradient(135deg,#0284c7,#0369a1); color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:11px; cursor:pointer; min-width:110px; }
+  .buy.eq { background:#065f46; color:#6ee7b7; }
+  .buy.gold { background:linear-gradient(135deg,#f59e0b,#d97706); color:#000; }
+  .buy.purp { background:linear-gradient(135deg,#9d4edd,#ff007f); }
+  .buy:disabled { background:rgba(255,255,255,0.07); color:#475569; cursor:not-allowed; }
+  .r-win { position:relative; width:100%; height:105px; background:#050811; border:2px solid var(--gold); border-radius:12px; overflow:hidden; margin:12px 0; }
+  .r-ptr { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#ff007f; z-index:5; transform:translateX(-50%); }
+  .r-track { display:flex; height:100%; align-items:center; }
+  .r-slot { min-width:106px; height:88px; margin:0 4px; border-radius:9px; background:#131b31; border:1px solid rgba(255,255,255,0.15); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:5px; text-align:center; font-size:10px; font-weight:700; }
+  .rar-rare { border-color:#38bdf8; color:#7dd3fc; }
+  .rar-epic { border-color:#c084fc; color:#e9d5ff; }
+  .rar-legendary { border-color:#ffd166; color:#fef08a; }
+  .rar-mythic { border-color:#ff007f; color:#fbcfe8; }
+  .cases { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:9px; }
+  .case-box { background:var(--card); border:1px solid rgba(255,255,255,0.12); border-radius:11px; padding:12px; text-align:center; display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
+  .float-txt { position:fixed; pointer-events:none; font-weight:900; font-size:18px; color:var(--acc); text-shadow:0 0 8px var(--acc); animation:up 0.75s ease-out forwards; z-index:999; }
+  @keyframes up { 0%{opacity:1;transform:translateY(0);} 100%{opacity:0;transform:translateY(-65px);} }
+  .toast { position:fixed; bottom:18px; right:18px; background:#0f172a; border-left:4px solid var(--gold); padding:11px 16px; border-radius:9px; font-size:13px; font-weight:700; transform:translateX(170%); transition:0.3s; z-index:1000; }
+  .toast.show { transform:translateX(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ НЕОН-РЕАКТОР: УЛЬТРА ОДИССЕЯ</div>
+  <div class="pills">
+    <div class="pill">💎 Кристаллы: <b id="ui-crys" style="color:#f472b6">0</b></div>
+    <div class="pill">🎟 Билеты: <b id="ui-tick" style="color:#ffd166">1</b></div>
+    <div class="pill">🌌 Тёмная материя: <b id="ui-dm" style="color:#c084fc">0</b></div>
+    <div class="pill">🔥 Множитель: <b id="ui-mult" style="color:#06d6a0">x1.00</b></div>
+  </div>
+  <div>
+    <button class="btn-s" id="btn-boss">👹 Босс</button>
+    <button class="btn-s" id="btn-save">💾 Сохранить</button>
+    <button class="btn-s" id="btn-reset" style="color:#fca5a5">🗑 Сброс</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="panel">
+    <div class="w-badge" id="ui-world">🌍 МИР 1: НЕОНОВЫЙ МЕГАПОЛИС (x1.0)</div>
+    <div style="width:100%;text-align:center;">
+      <div class="energy" id="ui-energy">0</div>
+      <div style="font-size:11px;color:var(--acc);font-weight:800;">ЕДИНИЦ ЭНЕРГИИ</div>
+      <div class="sub">
+        <span>Клик: <b id="ui-cpc">1</b></span>
+        <span>Авто: <b id="ui-cps">0</b>/сек</span>
+        <span>Крит: <b id="ui-crit">0%</b></span>
+      </div>
+      <div class="boss-box" id="boss-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#fca5a5;">
+          <span id="boss-title">👹 ЛЕВИАФАН УР. 1</span>
+          <span id="boss-timer">30.0с</span>
+        </div>
+        <div class="hp-bg"><div class="hp-fill" id="boss-hp-bar"></div></div>
+        <div style="font-size:11px;color:#fecaca;text-align:center;" id="boss-hp-txt">1000 / 1000</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="aura aura-none" id="core-aura"></div>
+      <div class="orbit" id="orbit-layer"></div>
+      <button id="core" class="skin-default"><span>ИМПУЛЬС</span><span style="font-size:11px;opacity:0.8">КЛИКАЙ!</span></button>
+    </div>
+
+    <div class="bars">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gold);font-weight:700;margin-bottom:2px;">
+          <span id="od-txt">ПЕРЕГРУЗКА (x2.5 доход)</span><span id="od-pct">0%</span>
+        </div>
+        <div class="bar-bg"><div id="od-fill"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:2px;">
+          <span>Следующий босс</span><span id="next-boss">60с</span>
+        </div>
+        <div class="bar-bg"><div id="bt-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shop">
+    <div class="tabs">
+      <button class="tab-btn active" data-t="upg">⚡ Улучшения</button>
+      <button class="tab-btn" data-t="worlds">🌍 Миры</button>
+      <button class="tab-btn" data-t="roulette">🎰 Рулетка и Кейсы</button>
+      <button class="tab-btn" data-t="pets">🛸 Питомцы</button>
+      <button class="tab-btn" data-t="skins">🎨 Скины и Ауры</button>
+      <button class="tab-btn" data-t="lab">🧬 Наука</button>
+      <button class="tab-btn" data-t="prestige">🌌 Престиж</button>
+    </div>
+    <div class="tab-pane active" id="pane-upg"></div>
+    <div class="tab-pane" id="pane-worlds"></div>
+    <div class="tab-pane" id="pane-roulette"></div>
+    <div class="tab-pane" id="pane-pets"></div>
+    <div class="tab-pane" id="pane-skins"></div>
+    <div class="tab-pane" id="pane-lab"></div>
+    <div class="tab-pane" id="pane-prestige">
+      <div class="card" style="flex-direction:column;text-align:center;padding:20px;border-color:#b5179e;">
+        <h3 style="color:#e0aaff">🌌 КВАНТОВАЯ ПЕРЕЗАГРУЗКА</h3>
+        <p style="margin:8px 0;line-height:1.4">Сбросьте энергию, улучшения и обычных дронов, чтобы получить <b>Тёмную Материю</b> (+15% дохода за штуку навсегда). Миры, эксклюзивы из рулетки, скины, ауры, наука, билеты и кристаллы сохраняются!</p>
+        <div style="font-size:16px;margin:8px 0">Доступно: <b id="dm-gain" style="color:#c084fc">0</b> ТМ</div>
+        <button class="buy purp" id="btn-prestige" style="padding:12px 24px" disabled>Перезагрузить (мин. 100K энергии)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Уведомление</div>
+<script>
+function fmt(n) {
+  if (n < 1000) return Math.floor(n).toString();
+  const s = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  const t = Math.floor(Math.log10(n) / 3);
+  if (t >= s.length) return n.toExponential(2);
+  return (n / Math.pow(10, t * 3)).toFixed(2) + s[t];
+}
+
+let state = {
+  energy: 0, cycleEnergy: 0, crystals: 0, tickets: 1, dm: 0, bosses: 0,
+  upg: {}, drones: {}, exclPets: new Array(), res: {},
+  worlds: ['w1'], curWorld: 'w1',
+  skins: ['default'], curSkin: 'default',
+  auras: ['none'], curAura: 'none',
+  boostX2: 0, boostClickX3: 0
+};
+
+const worldsData = [
+  { id:'w1', name:'Мир 1: Неоновый Мегаполис', mult:1, cost:0, bg1:'#03050a', bg2:'#0b1124', acc:'#00f3ff', desc:'Стартовый сектор (x1.0)' },
+  { id:'w2', name:'Мир 2: Орбита Солнца', mult:2.5, cost:20000, bg1:'#140802', bg2:'#3b1506', acc:'#f97316', desc:'Солнечные бури: доход x2.5' },
+  { id:'w3', name:'Мир 3: Кристальные Пещеры', mult:6, cost:350000, bg1:'#041214', bg2:'#083344', acc:'#22d3ee', desc:'Кристальный резонанс: доход x6.0' },
+  { id:'w4', name:'Мир 4: Туманность Андромеды', mult:18, cost:6000000, bg1:'#12051c', bg2:'#3b0764', acc:'#e879f9', desc:'Глубокий космос: доход x18.0' },
+  { id:'w5', name:'Мир 5: Горизонт Событий', mult:60, cost:120000000, bg1:'#050505', bg2:'#1e1b4b', acc:'#ffd166', desc:'Край Чёрной Дыры: доход x60.0' },
+  { id:'w6', name:'Мир 6: Цитадель Создателей', mult:250, cost:3000000000, bg1:'#021712', bg2:'#064e3b', acc:'#34d399', desc:'Высшее измерение: доход x250.0' }
+];
+
+const upgData = [
+  { id:'c1', name:'Усилитель импульса', desc:'+1 за клик', cost:15, m:1.15, type:'click', p:1 },
+  { id:'a1', name:'Микро-генератор', desc:'+2 в секунду', cost:45, m:1.15, type:'auto', p:2 },
+  { id:'crit', name:'Квантовый резонанс', desc:'+2% шанс крита (x5 урон)', cost:120, m:1.32, type:'crit', p:2, max:25 },
+  { id:'c2', name:'Плазменный катушечник', desc:'+12 за клик', cost:300, m:1.16, type:'click', p:12 },
+  { id:'a2', name:'Солнечный коллектор', desc:'+28 в секунду', cost:850, m:1.16, type:'auto', p:28 },
+  { id:'c3', name:'Ионный излучатель', desc:'+110 за клик', cost:2600, m:1.17, type:'click', p:110 },
+  { id:'a3', name:'Термоядерный реактор', desc:'+240 в секунду', cost:7500, m:1.17, type:'auto', p:240 },
+  { id:'c4', name:'Нейронный ускоритель', desc:'+950 за клик', cost:24000, m:1.18, type:'click', p:950 },
+  { id:'a4', name:'Орбитальная станция', desc:'+2 200 в секунду', cost:70000, m:1.18, type:'auto', p:2200 },
+  { id:'c5', name:'Гравитационный пресс', desc:'+8 500 за клик', cost:220000, m:1.19, type:'click', p:8500 },
+  { id:'a5', name:'Сфера Дайсона', desc:'+20 000 в секунду', cost:680000, m:1.19, type:'auto', p:20000 },
+  { id:'a6', name:'Генератор сингулярности', desc:'+180 000 в секунду', cost:6500000, m:1.20, type:'auto', p:180000 },
+  { id:'a7', name:'Двигатель Мультивселенной', desc:'+15 000 000 в секунду', cost:400000000, m:1.22, type:'auto', p:15000000 }
+];
+const dronesData = [
+  { id:'d1', name:'Дрон-разведчик', icon:'🛸', desc:'+20/сек и +20 урона боссам', cost:500, m:1.28, auto:20, dmg:20 },
+  { id:'d2', name:'Плазменный страж', icon:'🤖', desc:'+180/сек и +150 урона боссам', cost:6500, m:1.30, auto:180, dmg:150 },
+  { id:'d3', name:'Кибер-феникс', icon:'🔥', desc:'+1 600/сек и +1 200 урона боссам', cost:85000, m:1.32, auto:1600, dmg:1200 },
+  { id:'d4', name:'Квантовый дракон', icon:'🐉', desc:'+15 000/сек и +11 000 урона боссам', cost:1100000, m:1.35, auto:15000, dmg:11000 }
+];
+
+const exclPetsData = [
+  { id:'pet_cat', name:'Звёздный Кот', icon:'🐱', mult:1.5, dmg:5000, desc:'ТОЛЬКО РУЛЕТКА: доход x1.5 и +5K урона боссам' },
+  { id:'pet_lev', name:'Мини-Левиафан', icon:'👾', mult:2.2, dmg:35000, desc:'ТОЛЬКО РУЛЕТКА: доход x2.2 и +35K урона боссам' },
+  { id:'pet_seraph', name:'Небесный Серафим', icon:'👼', mult:3.5, dmg:150000, desc:'МИФИЧЕСКИЙ: доход x3.5 и +150K урона боссам' },
+  { id:'pet_time', name:'Пожиратель Времени', icon:'⏳', mult:6.0, dmg:800000, desc:'МИФИЧЕСКИЙ: доход x6.0 и +800K урона боссам' }
+];
+
+const skinsData = [
+  { id:'default', name:'Неоновый базовый', cost:0, mult:1, excl:false, desc:'Базовое ядро (x1.0)' },
+  { id:'magma', name:'Ядро Сверхновой', cost:5000, mult:1.3, excl:false, desc:'Доход x1.3' },
+  { id:'cyber', name:'Киберпанк-пульсар', cost:350000, mult:2.0, excl:false, desc:'Доход x2.0' },
+  { id:'astral', name:'Астральная Призма', cost:0, mult:5.5, excl:true, desc:'ТОЛЬКО РУЛЕТКА: Доход x5.5!' },
+  { id:'genesis', name:'Сердце Генезиса', cost:0, mult:10.0, excl:true, desc:'МИФИЧЕСКИЙ РУЛЕТКА: Доход x10.0!' }
+];
+
+const aurasData = [
+  { id:'none', name:'Без ауры', cost:0, mult:1, excl:false, desc:'Обычное поле (x1.0)' },
+  { id:'plasma', name:'Плазменный контур', cost:15000, mult:1.25, excl:false, desc:'Доход x1.25' },
+  { id:'solar', name:'Солнечная корона', cost:180000, mult:1.6, excl:false, desc:'Доход x1.6' },
+  { id:'supernova', name:'Взрыв Сверхновой', cost:0, mult:4.0, excl:true, desc:'ТОЛЬКО РУЛЕТКА: Доход x4.0!' },
+  { id:'chronos', name:'Аура Бесконечности', cost:0, mult:7.5, excl:true, desc:'МИФИЧЕСКАЯ РУЛЕТКА: Доход x7.5!' }
+];
+
+const labData = [
+  { id:'r_all', name:'Сверхпроводимость', desc:'+25% ко всему доходу за уровень', cost:2, m:2, max:10 },
+  { id:'r_crit', name:'Критическая масса', desc:'+2x к множителю крита за уровень', cost:3, m:2, max:8 },
+  { id:'r_boss', name:'Охотник на левиафанов', desc:'+40% урона по боссам за уровень', cost:2, m:2, max:10 },
+  { id:'r_luck', name:'Квантовая удача', desc:'+1 билет рулетки за каждого босса (на 3 ур.)', cost:5, m:2, max:3 }
+];
+
+const poolData = [
+  { id:'p_en', icon:'⚡', name:'Заряд Энергии', rar:'rare', type:'energy' },
+  { id:'p_bx2', icon:'🚀', name:'Бустер x2 (60с)', rar:'rare', type:'bx2' },
+  { id:'p_cr', icon:'💎', name:'+5 Кристаллов', rar:'epic', type:'crys', val:5 },
+  { id:'p_bx3', icon:'🔥', name:'Клик x3 (45с)', rar:'epic', type:'bx3' },
+  { id:'pet_cat', icon:'🐱', name:'Звёздный Кот', rar:'epic', type:'pet', pid:'pet_cat' },
+  { id:'aura_supernova', icon:'🌟', name:'Аура Сверхновой', rar:'legendary', type:'aura', aid:'supernova' },
+  { id:'skin_astral', icon:'🌈', name:'Скин Астрал', rar:'legendary', type:'skin', sid:'astral' },
+  { id:'pet_lev', icon:'👾', name:'Мини-Левиафан', rar:'legendary', type:'pet', pid:'pet_lev' },
+  { id:'pet_seraph', icon:'👼', name:'Серафим', rar:'mythic', type:'pet', pid:'pet_seraph' },
+  { id:'aura_chronos', icon:'🌀', name:'Аура Бесконечности', rar:'mythic', type:'aura', aid:'chronos' },
+  { id:'skin_genesis', icon:'👑', name:'Сердце Генезиса', rar:'mythic', type:'skin', sid:'genesis' },
+  { id:'pet_time', icon:'⏳', name:'Пожиратель Времени', rar:'mythic', type:'pet', pid:'pet_time' }
+];
+let od = 0, odOn = false, bossOn = false, bossMax = 1000, bossHp = 1000, bossTime = 30, nextBoss = 60, spinning = false, expTimer = 0, expType = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2600);
+}
+
+function getMult() {
+  const w = worldsData.find(function(x) { return x.id === state.curWorld; }) || worldsData[0];
+  const s = skinsData.find(function(x) { return x.id === state.curSkin; }) || skinsData[0];
+  const a = aurasData.find(function(x) { return x.id === state.curAura; }) || aurasData[0];
+  let pm = 1;
+  state.exclPets.forEach(function(id) {
+    const p = exclPetsData.find(function(x) { return x.id === id; });
+    if (p) pm *= p.mult;
+  });
+  const labMult = 1 + (state.res['r_all'] || 0) * 0.25;
+  return w.mult * s.mult * a.mult * pm * labMult * (1 + state.dm * 0.15) * (odOn ? 2.5 : 1) * (state.boostX2 > 0 ? 2 : 1);
+}
+
+function getCpc() {
+  let b = 1;
+  upgData.forEach(function(u) { if (u.type === 'click') b += (state.upg[u.id] || 0) * u.p; });
+  return b * getMult() * (state.boostClickX3 > 0 ? 3 : 1);
+}
+
+function getCps() {
+  let b = 0;
+  upgData.forEach(function(u) { if (u.type === 'auto') b += (state.upg[u.id] || 0) * u.p; });
+  dronesData.forEach(function(d) { b += (state.drones[d.id] || 0) * d.auto; });
+  return b * getMult();
+}
+
+function getBossDps() {
+  let d = 0;
+  dronesData.forEach(function(x) { d += (state.drones[x.id] || 0) * x.dmg; });
+  state.exclPets.forEach(function(id) {
+    const p = exclPetsData.find(function(x) { return x.id === id; });
+    if (p) d += p.dmg;
+  });
+  return d * (1 + (state.res['r_boss'] || 0) * 0.4);
+}
+
+function getCrit() { return Math.min(50, (state.upg['crit'] || 0) * 2); }
+function getCritMult() { return 5 + (state.res['r_crit'] || 0) * 2; }
+function getCost(base, m, lvl) { return Math.floor(base * Math.pow(m, lvl)); }
+
+function applyTheme() {
+  const w = worldsData.find(function(x) { return x.id === state.curWorld; }) || worldsData[0];
+  document.documentElement.style.setProperty('--bg1', w.bg1);
+  document.documentElement.style.setProperty('--bg2', w.bg2);
+  document.documentElement.style.setProperty('--acc', w.acc);
+  document.getElementById('ui-world').textContent = '🌍 ' + w.name.toUpperCase() + ' (x' + w.mult + ')';
+  document.getElementById('core').className = 'skin-' + state.curSkin;
+  document.getElementById('core-aura').className = 'aura aura-' + state.curAura;
+}
+
+function renderOrbit() {
+  const layer = document.getElementById('orbit-layer');
+  layer.innerHTML = '';
+  const list = new Array();
+  dronesData.forEach(function(d) {
+    const c = Math.min(3, state.drones[d.id] || 0);
+    for (let i = 0; i < c; i++) list.push({ icon: d.icon, ex: false });
+  });
+  state.exclPets.forEach(function(id) {
+    const p = exclPetsData.find(function(x) { return x.id === id; });
+    if (p) list.push({ icon: p.icon, ex: true });
+  });
+  list.forEach(function(u, i) {
+    const ang = (i / list.length) * Math.PI * 2;
+    const el = document.createElement('div');
+    el.className = 'pet-node' + (u.ex ? ' excl' : '');
+    el.textContent = u.icon;
+    el.style.left = (137 + Math.cos(ang) * 120) + 'px';
+    el.style.top = (137 + Math.sin(ang) * 120) + 'px';
+    layer.appendChild(el);
+  });
+}
+
+function startBoss() {
+  if (bossOn) return;
+  bossOn = true;
+  const lvl = state.bosses + 1;
+  bossMax = Math.floor(Math.max(getCpc() * 25, getCps() * 12, 500) * Math.pow(1.38, lvl - 1));
+  bossHp = bossMax;
+  bossTime = 30;
+  document.getElementById('boss-title').textContent = '👹 ЛЕВИАФАН УР. ' + lvl;
+  document.getElementById('boss-box').classList.add('active');
+  toast('⚠️ Вторжение Левиафана Ур. ' + lvl + '!');
+}
+
+function hitBoss(dmg) {
+  if (!bossOn) return;
+  bossHp -= dmg * (1 + (state.res['r_boss'] || 0) * 0.4);
+  if (bossHp <= 0) {
+    bossHp = 0;
+    bossOn = false;
+    state.bosses++;
+    nextBoss = 60;
+    document.getElementById('boss-box').classList.remove('active');
+    const rew = Math.max(getCps() * 25, getCpc() * 60, 1500);
+    const cr = 1 + Math.floor(state.bosses / 2);
+    const tk = (state.res['r_luck'] || 0) >= 3 ? 2 : 1;
+    state.energy += rew;
+    state.cycleEnergy += rew;
+    state.crystals += cr;
+    state.tickets += tk;
+    toast('🎉 ПОБЕДА! +' + fmt(rew) + ' ⚡, +' + cr + ' 💎 и +' + tk + ' 🎟 Билет!');
+    renderAll();
+  }
+}
+document.getElementById('core').addEventListener('click', function(e) {
+  let g = getCpc();
+  const crit = Math.random() * 100 < getCrit();
+  if (crit) g *= getCritMult();
+  state.energy += g;
+  state.cycleEnergy += g;
+  if (bossOn) hitBoss(g);
+  if (!odOn) {
+    od = Math.min(100, od + 4);
+    if (od >= 100) { odOn = true; toast('🔥 ПЕРЕГРУЗКА АКТИВИРОВАНА (x2.5)!'); }
+  }
+  const f = document.createElement('div');
+  f.className = 'float-txt';
+  if (crit) f.style.color = '#ffd166';
+  f.textContent = (crit ? 'КРИТ! +' : '+') + fmt(g);
+  f.style.left = (e.clientX - 20) + 'px';
+  f.style.top = (e.clientY - 20) + 'px';
+  document.body.appendChild(f);
+  setTimeout(function() { f.remove(); }, 750);
+  updateUI();
+});
+
+function spin(mode) {
+  if (spinning) return;
+  if (mode === 'tick' && state.tickets < 1) return;
+  if (mode === 'crys' && state.crystals < 5) return;
+  if (mode === 'dm' && state.dm < 3) return;
+
+  if (mode === 'tick') state.tickets--;
+  if (mode === 'crys') state.crystals -= 5;
+  if (mode === 'dm') state.dm -= 3;
+
+  spinning = true;
+  updateUI();
+
+  const r = Math.random() * 100;
+  let rar = 'rare';
+  if (mode === 'tick') { if (r < 5) rar = 'mythic'; else if (r < 20) rar = 'legendary'; else if (r < 55) rar = 'epic'; }
+  else if (mode === 'crys') { if (r < 16) rar = 'mythic'; else if (r < 48) rar = 'legendary'; else rar = 'epic'; }
+  else { if (r < 45) rar = 'mythic'; else rar = 'legendary'; }
+
+  const cands = poolData.filter(function(x) { return x.rar === rar; });
+  const win = cands[Math.floor(Math.random() * cands.length)];
+
+  const track = document.getElementById('r-track');
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0px)';
+  track.innerHTML = '';
+
+  for (let i = 0; i < 38; i++) {
+    const it = (i === 30) ? win : poolData[Math.floor(Math.random() * poolData.length)];
+    const d = document.createElement('div');
+    d.className = 'r-slot rar-' + it.rar;
+    d.innerHTML = '<div style="font-size:24px">' + it.icon + '</div><div>' + it.name + '</div>';
+    track.appendChild(d);
+  }
+
+  const wBox = document.getElementById('r-win').offsetWidth;
+  const off = (30 * 114) - (wBox / 2) + 57;
+
+  setTimeout(function() {
+    track.style.transition = 'transform 3.5s cubic-bezier(0.12, 0.85, 0.18, 1)';
+    track.style.transform = 'translateX(-' + off + 'px)';
+  }, 40);
+
+  setTimeout(function() {
+    spinning = false;
+    if (win.type === 'energy') {
+      const b = Math.max(getCps() * 60, getCpc() * 80, 1000);
+      state.energy += b; state.cycleEnergy += b;
+      toast('⚡ Приз: +' + fmt(b) + ' Энергии!');
+    } else if (win.type === 'bx2') { state.boostX2 += 60; toast('🚀 Бустер: Доход x2 на 60 сек!'); }
+    else if (win.type === 'bx3') { state.boostClickX3 += 45; toast('🔥 Бустер: Клик x3 на 45 сек!'); }
+    else if (win.type === 'crys') { state.crystals += win.val; toast('💎 Приз: +' + win.val + ' Кристаллов!'); }
+    else if (win.type === 'pet') {
+      if (!state.exclPets.includes(win.pid)) { state.exclPets.push(win.pid); renderOrbit(); toast('🎉 ВЫПАЛ ПИТОМЕЦ: ' + win.name + '!'); }
+      else { state.crystals += 4; toast('💎 Дубликат → +4 Кристалла!'); }
+    } else if (win.type === 'skin') {
+      if (!state.skins.includes(win.sid)) { state.skins.push(win.sid); state.curSkin = win.sid; applyTheme(); toast('🌈 ВЫПАЛ СКИН: ' + win.name + '!'); }
+      else { state.crystals += 6; toast('💎 Дубликат → +6 Кристаллов!'); }
+    } else if (win.type === 'aura') {
+      if (!state.auras.includes(win.aid)) { state.auras.push(win.aid); state.curAura = win.aid; applyTheme(); toast('🌀 ВЫПАЛА АУРА: ' + win.name + '!'); }
+      else { state.crystals += 6; toast('💎 Дубликат → +6 Кристаллов!'); }
+    }
+    renderAll();
+    updateUI();
+  }, 3650);
+}
+function renderAll() {
+  const pUpg = document.getElementById('pane-upg');
+  pUpg.innerHTML = '';
+  upgData.forEach(function(u) {
+    const lvl = state.upg[u.id] || 0;
+    const max = u.max && lvl >= u.max;
+    const c = getCost(u.cost, u.m, lvl);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + u.name + ' <span style="color:var(--acc)">[Ур.' + lvl + ']</span></h4><p>' + u.desc + '</p></div><button class="buy" id="b-u-' + u.id + '" ' + (max ? 'disabled' : '') + '>' + (max ? 'МАКС' : fmt(c) + ' ⚡') + '</button>';
+    el.querySelector('button').onclick = function() {
+      const cost = getCost(u.cost, u.m, state.upg[u.id] || 0);
+      if (state.energy >= cost) { state.energy -= cost; state.upg[u.id] = (state.upg[u.id] || 0) + 1; renderAll(); updateUI(); }
+    };
+    pUpg.appendChild(el);
+  });
+
+  const pW = document.getElementById('pane-worlds');
+  pW.innerHTML = '';
+  worldsData.forEach(function(w) {
+    const own = state.worlds.includes(w.id);
+    const act = state.curWorld === w.id;
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4 style="color:' + w.acc + '">' + w.name + '</h4><p>' + w.desc + '</p></div><button class="buy ' + (act ? 'eq' : 'gold') + '" id="b-w-' + w.id + '">' + (act ? '✓ Активен' : (own ? 'Перейти' : fmt(w.cost) + ' ⚡')) + '</button>';
+    el.querySelector('button').onclick = function() {
+      if (own) state.curWorld = w.id;
+      else if (state.energy >= w.cost) { state.energy -= w.cost; state.worlds.push(w.id); state.curWorld = w.id; toast('🌍 Открыт ' + w.name + '!'); }
+      applyTheme(); renderAll(); updateUI();
+    };
+    pW.appendChild(el);
+  });
+
+  const pR = document.getElementById('pane-roulette');
+  pR.innerHTML = '<div style="background:rgba(20,15,38,0.95);border:1px solid rgba(255,209,102,0.35);border-radius:14px;padding:14px;text-align:center;">' +
+    '<h3 style="color:var(--gold);font-size:15px;">🎰 РУЛЕТКА И КЕЙСЫ ЭКСКЛЮЗИВОВ</h3>' +
+    '<p style="font-size:11px;color:#94a3b8;margin-top:3px;">Мифические скины, ауры и питомцы падают ТОЛЬКО ЗДЕСЬ!</p>' +
+    '<div class="r-win" id="r-win"><div class="r-ptr"></div><div class="r-track" id="r-track"><div style="width:100%;text-align:center;color:#94a3b8;font-size:12px;">Нажмите на кнопку кейса ниже</div></div></div>' +
+    '<div class="cases">' +
+    '<div class="case-box"><div style="font-size:26px">🎟</div><h4>Обычный Спин</h4><p style="font-size:11px;color:#94a3b8">Билеты падают с боссов и экспедиций</p><button class="buy" id="sp-tick" style="width:100%">Крутить (1 🎟)</button></div>' +
+    '<div class="case-box" style="border-color:#c084fc"><div style="font-size:26px">🔮</div><h4 style="color:#e9d5ff">Кристальный Кейс</h4><p style="font-size:11px;color:#94a3b8">Эпик, Легенда или Мифик</p><button class="buy purp" id="sp-crys" style="width:100%">Открыть (5 💎)</button></div>' +
+    '<div class="case-box" style="border-color:var(--gold)"><div style="font-size:26px">👑</div><h4 style="color:var(--gold)">Кейс Создателя</h4><p style="font-size:11px;color:#94a3b8">45% шанс на Мифик!</p><button class="buy gold" id="sp-dm" style="width:100%">Открыть (3 🌌)</button></div>' +
+    '</div></div><div id="expeditions-box" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>';
+  document.getElementById('sp-tick').onclick = function() { spin('tick'); };
+  document.getElementById('sp-crys').onclick = function() { spin('crys'); };
+  document.getElementById('sp-dm').onclick = function() { spin('dm'); };
+  renderExpeditions();
+  const pP = document.getElementById('pane-pets');
+  pP.innerHTML = '<div style="font-size:11px;color:var(--gold);font-weight:800">ЭКСКЛЮЗИВНЫЕ ПИТОМЦЫ (ТОЛЬКО ИЗ РУЛЕТКИ)</div>';
+  exclPetsData.forEach(function(p) {
+    const has = state.exclPets.includes(p.id);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + p.icon + ' ' + p.name + ' <span class="tag-excl">РУЛЕТКА</span></h4><p>' + p.desc + '</p></div><button class="buy ' + (has ? 'eq' : '') + '" disabled>' + (has ? '✓ На орбите' : '🔒 В рулетке') + '</button>';
+    pP.appendChild(el);
+  });
+  const hD = document.createElement('div');
+  hD.style.cssText = 'font-size:11px;color:var(--acc);font-weight:800;margin-top:6px';
+  hD.textContent = 'БОЕВЫЕ ДРОНЫ (ЗА ЭНЕРГИЮ)';
+  pP.appendChild(hD);
+  dronesData.forEach(function(d) {
+    const lvl = state.drones[d.id] || 0;
+    const c = getCost(d.cost, d.m, lvl);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + d.icon + ' ' + d.name + ' [x' + lvl + ']</h4><p>' + d.desc + '</p></div><button class="buy" id="b-d-' + d.id + '">' + fmt(c) + ' ⚡</button>';
+    el.querySelector('button').onclick = function() {
+      const cost = getCost(d.cost, d.m, state.drones[d.id] || 0);
+      if (state.energy >= cost) { state.energy -= cost; state.drones[d.id] = (state.drones[d.id] || 0) + 1; renderAll(); renderOrbit(); updateUI(); }
+    };
+    pP.appendChild(el);
+  });
+
+  const pS = document.getElementById('pane-skins');
+  pS.innerHTML = '<div style="font-size:11px;color:var(--acc);font-weight:800">СКИНЫ ЯДРА</div>';
+  skinsData.forEach(function(s) {
+    const own = state.skins.includes(s.id);
+    const eq = state.curSkin === s.id;
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + s.name + (s.excl ? '<span class="tag-excl">РУЛЕТКА</span>' : '') + '</h4><p>' + s.desc + '</p></div><button class="buy ' + (eq ? 'eq' : '') + '" id="b-s-' + s.id + '" ' + (s.excl && !own ? 'disabled' : '') + '>' + (eq ? '✓ Надето' : (own ? 'Надеть' : (s.excl ? '🔒 В рулетке' : fmt(s.cost) + ' ⚡'))) + '</button>';
+    if (!s.excl || own) {
+      el.querySelector('button').onclick = function() {
+        if (own) state.curSkin = s.id;
+        else if (state.energy >= s.cost) { state.energy -= s.cost; state.skins.push(s.id); state.curSkin = s.id; }
+        applyTheme(); renderAll(); updateUI();
+      };
+    }
+    pS.appendChild(el);
+  });
+  const hA = document.createElement('div');
+  hA.style.cssText = 'font-size:11px;color:var(--acc2);font-weight:800;margin-top:6px';
+  hA.textContent = 'ЭНЕРГЕТИЧЕСКИЕ АУРЫ';
+  pS.appendChild(hA);
+  aurasData.forEach(function(a) {
+    const own = state.auras.includes(a.id);
+    const eq = state.curAura === a.id;
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + a.name + (a.excl ? '<span class="tag-excl">РУЛЕТКА</span>' : '') + '</h4><p>' + a.desc + '</p></div><button class="buy ' + (eq ? 'eq' : '') + '" id="b-a-' + a.id + '" ' + (a.excl && !own ? 'disabled' : '') + '>' + (eq ? '✓ Активна' : (own ? 'Включить' : (a.excl ? '🔒 В рулетке' : fmt(a.cost) + ' ⚡'))) + '</button>';
+    if (!a.excl || own) {
+      el.querySelector('button').onclick = function() {
+        if (own) state.curAura = a.id;
+        else if (state.energy >= a.cost) { state.energy -= a.cost; state.auras.push(a.id); state.curAura = a.id; }
+        applyTheme(); renderAll(); updateUI();
+      };
+    }
+    pS.appendChild(el);
+  });
+
+  const pL = document.getElementById('pane-lab');
+  pL.innerHTML = '<div style="font-size:11px;color:var(--acc2);font-weight:800">ИССЛЕДОВАНИЯ ЗА КРИСТАЛЛЫ БОССОВ (💎)</div>';
+  labData.forEach(function(r) {
+    const lvl = state.res[r.id] || 0;
+    const max = lvl >= r.max;
+    const c = getCost(r.cost, r.m, lvl);
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + r.name + ' [Ур.' + lvl + '/' + r.max + ']</h4><p>' + r.desc + '</p></div><button class="buy purp" id="b-r-' + r.id + '" ' + (max ? 'disabled' : '') + '>' + (max ? 'ИЗУЧЕНО' : c + ' 💎') + '</button>';
+    el.querySelector('button').onclick = function() {
+      const cost = getCost(r.cost, r.m, state.res[r.id] || 0);
+      if (state.crystals >= cost && (state.res[r.id] || 0) < r.max) { state.crystals -= cost; state.res[r.id] = (state.res[r.id] || 0) + 1; renderAll(); updateUI(); }
+    };
+    pL.appendChild(el);
+  });
+}
+function renderExpeditions() {
+  const box = document.getElementById('expeditions-box');
+  if (!box) return;
+  box.innerHTML = '<div style="font-size:11px;color:var(--acc);font-weight:800;">🛰 ЗВЁЗДНЫЕ ЭКСПЕДИЦИИ (ДОБЫЧА БИЛЕТОВ И КРИСТАЛЛОВ)</div>';
+  const missions = [
+    { id: 'm1', name: 'Разведка пояса астероидов (30с)', desc: 'Награда: +1 🎟 Билет рулетки и +2 💎 Кристалла', time: 30, rewT: 1, rewC: 2 },
+    { id: 'm2', name: 'Рейд в туманность Ориона (60с)', desc: 'Награда: +2 🎟 Билета рулетки и +5 💎 Кристаллов', time: 60, rewT: 2, rewC: 5 }
+  ];
+  missions.forEach(function(m) {
+    const active = expType && expType.id === m.id;
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<div><h4>' + m.name + '</h4><p>' + m.desc + '</p></div>' +
+      '<button class="buy ' + (active ? 'eq' : '') + '" ' + (expType ? 'disabled' : '') + '>' +
+      (active ? '⏳ ' + Math.ceil(expTimer) + 'с' : 'Отправить') + '</button>';
+    if (!expType) {
+      el.querySelector('button').onclick = function() {
+        expType = m;
+        expTimer = m.time;
+        toast('🚀 Экспедиция отправлена на ' + m.time + ' сек!');
+        renderExpeditions();
+      };
+    }
+    box.appendChild(el);
+  });
+}
+
+function updateUI() {
+  document.getElementById('ui-energy').textContent = fmt(state.energy);
+  document.getElementById('ui-cpc').textContent = fmt(getCpc());
+  document.getElementById('ui-cps').textContent = fmt(getCps());
+  document.getElementById('ui-crit').textContent = getCrit() + '%';
+  document.getElementById('ui-crys').textContent = fmt(state.crystals);
+  document.getElementById('ui-tick').textContent = fmt(state.tickets);
+  document.getElementById('ui-dm').textContent = fmt(state.dm);
+  document.getElementById('ui-mult').textContent = 'x' + fmt(getMult());
+
+  upgData.forEach(function(u) {
+    const b = document.getElementById('b-u-' + u.id);
+    if (b && !(u.max && (state.upg[u.id] || 0) >= u.max)) b.disabled = state.energy < getCost(u.cost, u.m, state.upg[u.id] || 0);
+  });
+  worldsData.forEach(function(w) { const b = document.getElementById('b-w-' + w.id); if (b && !state.worlds.includes(w.id)) b.disabled = state.energy < w.cost; });
+  dronesData.forEach(function(d) { const b = document.getElementById('b-d-' + d.id); if (b) b.disabled = state.energy < getCost(d.cost, d.m, state.drones[d.id] || 0); });
+  skinsData.forEach(function(s) { const b = document.getElementById('b-s-' + s.id); if (b && !s.excl && !state.skins.includes(s.id)) b.disabled = state.energy < s.cost; });
+  aurasData.forEach(function(a) { const b = document.getElementById('b-a-' + a.id); if (b && !a.excl && !state.auras.includes(a.id)) b.disabled = state.energy < a.cost; });
+  labData.forEach(function(r) { const b = document.getElementById('b-r-' + r.id); if (b && (state.res[r.id] || 0) < r.max) b.disabled = state.crystals < getCost(r.cost, r.m, state.res[r.id] || 0); });
+
+  const bt = document.getElementById('sp-tick'), bc = document.getElementById('sp-crys'), bd = document.getElementById('sp-dm');
+  if (bt) bt.disabled = spinning || state.tickets < 1;
+  if (bc) bc.disabled = spinning || state.crystals < 5;
+  if (bd) bd.disabled = spinning || state.dm < 3;
+
+  const dmGain = state.cycleEnergy < 100000 ? 0 : Math.floor(Math.sqrt(state.cycleEnergy / 100000));
+  document.getElementById('dm-gain').textContent = fmt(dmGain);
+  document.getElementById('btn-prestige').disabled = dmGain <= 0;
+
+  document.getElementById('od-fill').style.width = od + '%';
+  document.getElementById('od-pct').textContent = Math.floor(od) + '%';
+  let st = odOn ? '🔥 ПЕРЕГРУЗКА (x2.5)' : 'ПЕРЕГРУЗКА (x2.5)';
+  if (state.boostX2 > 0) st += ' | 🚀 x2 (' + Math.ceil(state.boostX2) + 'с)';
+  if (state.boostClickX3 > 0) st += ' | ⚡ Клик x3 (' + Math.ceil(state.boostClickX3) + 'с)';
+  document.getElementById('od-txt').textContent = st;
+
+  if (bossOn) {
+    document.getElementById('boss-hp-bar').style.width = Math.max(0, (bossHp / bossMax) * 100) + '%';
+    document.getElementById('boss-hp-txt').textContent = fmt(bossHp) + ' / ' + fmt(bossMax);
+    document.getElementById('boss-timer').textContent = bossTime.toFixed(1) + 'с';
+    document.getElementById('next-boss').textContent = 'БОЙ!';
+    document.getElementById('bt-fill').style.width = '100%';
+  } else {
+    document.getElementById('next-boss').textContent = Math.ceil(nextBoss) + 'с';
+    document.getElementById('bt-fill').style.width = ((60 - nextBoss) / 60 * 100) + '%';
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(function(b) {
+  b.onclick = function() {
+    document.querySelectorAll('.tab-btn').forEach(function(x) { x.classList.remove('active'); });
+    document.querySelectorAll('.tab-pane').forEach(function(x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    document.getElementById('pane-' + b.dataset.t).classList.add('active');
+  };
+});
+
+document.getElementById('btn-prestige').onclick = function() {
+  const g = state.cycleEnergy < 100000 ? 0 : Math.floor(Math.sqrt(state.cycleEnergy / 100000));
+  if (g <= 0) return;
+  state.dm += g; state.energy = 0; state.cycleEnergy = 0; state.upg = {}; state.drones = {};
+  od = 0; odOn = false; bossOn = false;
+  document.getElementById('boss-box').classList.remove('active');
+  toast('🌌 Перезагрузка! +' + g + ' Тёмной Материи!');
+  renderOrbit(); renderAll(); updateUI();
+};
+
+document.getElementById('btn-boss').onclick = function() { if (!bossOn) startBoss(); };
+document.getElementById('btn-save').onclick = function() { localStorage.setItem('neon_odyssey_v9', JSON.stringify(state)); toast('💾 Сохранено!'); };
+document.getElementById('btn-reset').onclick = function() { if (confirm('Сбросить прогресс?')) { localStorage.removeItem('neon_odyssey_v9'); location.reload(); } };
+
+setInterval(function() {
+  const a = getCps() / 10;
+  if (a > 0) { state.energy += a; state.cycleEnergy += a; }
+  if (state.boostX2 > 0) state.boostX2 = Math.max(0, state.boostX2 - 0.1);
+  if (state.boostClickX3 > 0) state.boostClickX3 = Math.max(0, state.boostClickX3 - 0.1);
+  if (odOn) { od -= 1; if (od <= 0) { od = 0; odOn = false; } }
+  else if (od > 0) od = Math.max(0, od - 0.25);
+
+  if (expType) {
+    expTimer -= 0.1;
+    if (expTimer <= 0) {
+      state.tickets += expType.rewT;
+      state.crystals += expType.rewC;
+      toast('🛰 Экспедиция вернулась! +' + expType.rewT + ' 🎟 и +' + expType.rewC + ' 💎!');
+      expType = null;
+    }
+    renderExpeditions();
+  }
+
+  if (bossOn) {
+    const dps = getBossDps() / 10;
+    if (dps > 0) hitBoss(dps);
+    bossTime -= 0.1;
+    if (bossTime <= 0 && bossOn) {
+      bossOn = false; nextBoss = 60;
+      document.getElementById('boss-box').classList.remove('active');
+      toast('💨 Босс сбежал!');
+    }
+  } else {
+    nextBoss -= 0.1;
+    if (nextBoss <= 0) startBoss();
+  }
+  updateUI();
+}, 100);
+
+setInterval(function() { localStorage.setItem('neon_odyssey_v9', JSON.stringify(state)); }, 15000);
+
+const saved = localStorage.getItem('neon_odyssey_v9');
+if (saved) { try { state = Object.assign(state, JSON.parse(saved)); } catch (e) {} }
+applyTheme();
+renderOrbit();
+renderAll();
+updateUI();
+</script>
+</body>
+</html>
